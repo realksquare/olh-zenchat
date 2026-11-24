@@ -9,6 +9,21 @@
 
 ---
 
+### [7cd5191] - 2026-11-24 - `fix-zen-oled-bubble-status-glowing-border-pc-animation`
+
+**Type:** Bugfix / UI Animation / Responsive
+**Files affected:** `client/src/index.css`
+
+| Date & Day | Time (IST) | Change / Fix / Addition / Removal Done | Antigravity Version | Agent Model Name |
+| :--- | :--- | :--- | :--- | :--- |
+| 2026-11-24 (Tuesday) | 04:50 PM | **Fix / UI Animation:** Fixed frozen #ZenOLED message bubble status glowing border animation on PC screens: synced desktop animation speed to match mobile display (6s for standard messages, 14s for media), and exempted ZenOLED rotating border from being halted under `prefers-reduced-motion: reduce` while avoiding ultra-fast loop frenzy. | Antigravity 2.0 | Gemini 3.8 Flash |
+
+**Changes:**
+- Adjusted PC / desktop viewport animation duration for `[data-theme="zen_oled"] .message-bubble.mine::before` from 60s down to 6s (and media bubble border from 90s to 14s), eliminating the perceived frozen state and matching mobile display behavior.
+- Updated `@media (prefers-reduced-motion: reduce)` rules for `.message-bubble.mine::before` to maintain standard 6s/14s infinite rotation instead of disabling animation with `animation: none !important`, ensuring consistent status border glow across PC systems.
+
+---
+
 ### [acfc0d1] - 2026-10-25 - `fix-prefers-reduced-motion-spinner-and-border-frenzy`
 
 **Type:** Bugfix / Accessibility / Performance
