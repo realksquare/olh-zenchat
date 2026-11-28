@@ -9,6 +9,21 @@
 
 ---
 
+### [7e7b4fa] - 2026-11-28 - `fix-zen-oled-bubble-border-beam-flow-geometry`
+
+**Type:** Bugfix / UI Animation / Responsive
+**Files affected:** `client/src/index.css`
+
+| Date & Day | Time (IST) | Change / Fix / Addition / Removal Done | Antigravity Version | Agent Model Name |
+| :--- | :--- | :--- | :--- | :--- |
+| 2026-11-28 (Saturday) | 08:14 PM | **Fix / UI Animation:** Resolved #ZenOLED message bubble glowing border beam breaking in the middle and reversing directions on PC displays: converted the pseudo-element from non-square percentage dimensions (`width: 200%; height: 200%`) to a true square (`width: 300%; aspect-ratio: 1 / 1`), eliminating boundary truncation and restoring smooth, continuous perimeter rotation. | Antigravity 2.0 | Gemini 3.8 Flash |
+
+**Changes:**
+- Replaced `width: 200%; height: 200%` with `width: 300%; aspect-ratio: 1 / 1` on `[data-theme="zen_oled"] .message-bubble.mine::before`.
+- Ensured the rotating conic gradient pseudo-element forms a true square with radius exceeding the diagonal of elongated message bubbles, preventing clipping artifacts, middle line breaks, and reverse angular sweep illusion on desktop displays.
+
+---
+
 ### [7cd5191] - 2026-11-24 - `fix-zen-oled-bubble-status-glowing-border-pc-animation`
 
 **Type:** Bugfix / UI Animation / Responsive

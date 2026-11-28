@@ -159,9 +159,9 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  /* Square element — all edges rotate at identical angular speed */
-  width: 200%;
-  height: 200%;
+  /* True square element — all edges rotate at identical angular speed and span entire bubble perimeter */
+  width: 300%;
+  aspect-ratio: 1 / 1;
   transform: translate(-50%, -50%);
   z-index: 0;
   background: conic-gradient(
