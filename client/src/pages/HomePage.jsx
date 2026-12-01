@@ -39,6 +39,11 @@ const HomePage = () => {
         }
     }, [activeChat?._id]);
 
+    const handleBackToSidebar = () => {
+        useChatStore.getState().setActiveChat(null);
+        setShowChat(false);
+    };
+
     useEffect(() => {
         const handlePopState = (e) => {
             if (showChat) {
@@ -55,11 +60,6 @@ const HomePage = () => {
         window.addEventListener("popstate", handlePopState);
         return () => window.removeEventListener("popstate", handlePopState);
     }, [showChat, isZenMode, setShowExitConfirm]);
-
-    const handleBackToSidebar = () => {
-        useChatStore.getState().setActiveChat(null);
-        setShowChat(false);
-    };
 
     return isMobile ? (
         <>

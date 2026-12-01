@@ -11,17 +11,10 @@ const chatRoutes = require("./routes/chat");
 const messageRoutes = require("./routes/message");
 const registerSocketHandlers = require("./socket/handlers");
 const User = require("./models/User");
+const { version: appVersion } = require("./package.json");
 
 const app = express();
 app.set("trust proxy", 1);
-
-const authLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 20,
-    message: { message: "Too many authentication attempts, please try again after 15 minutes." },
-    standardHeaders: true,
-    legacyHeaders: false,
-});
 
 const apiLimiter = rateLimit({
     windowMs: 1 * 60 * 1000, // 1 minute
@@ -74,7 +67,7 @@ app.get("/", (req, res) => {
 });
 
 app.get("/api/health", (req, res) => {
-    res.json({ status: "ok", version: "59e125d", uptime: process.uptime() });
+    res.json({ status: "ok", version: appVersion, uptime: process.uptime() });
 });
 
 app.use("/api/auth", apiLimiter, authRoutes);

@@ -9,6 +9,7 @@ import { decryptMessageIfNeeded } from "../utils/e2eeHelper";
 import { encryptMessageContent, encryptMessageContentForBoth, encryptForMultipleRecipients, encryptFileAES } from "../utils/crypto";
 import { generateLQIP } from "../utils/lqip";
 import { uploadVideoInChunks } from "../components/chat/MomentCreator";
+import { CLOUDINARY_CLOUD_NAME, CLOUDINARY_UPLOAD_PRESET, getCloudinaryUploadUrl } from "../utils/cloudinaryConfig";
 import axiosInstance from "../utils/axios";
 import axios from "axios";
 import { decompressPacket, compressPacket } from "../utils/packetCompressor";
@@ -835,8 +836,8 @@ export const SocketProvider = ({ children }) => {
                 let lqip = "";
 
                 if (file) {
-                    const cloudName = "du4nvei7j";
-                    const uploadPreset = "ml_default";
+                    const cloudName = CLOUDINARY_CLOUD_NAME;
+                    const uploadPreset = CLOUDINARY_UPLOAD_PRESET;
                     const isVideo = file.type.startsWith("video/");
 
                     lqip = await generateLQIP(file);
@@ -919,10 +920,10 @@ export const SocketProvider = ({ children }) => {
 
                 const formData = new FormData();
                 formData.append("file", file);
-                formData.append("upload_preset", "ml_default");
+                formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
 
                 const res = await fetch(
-                    `https://api.cloudinary.com/v1_1/du4nvei7j/${uploadType}/upload`,
+                    getCloudinaryUploadUrl(uploadType),
                     { method: "POST", body: formData }
                 );
                 const data = await res.json();

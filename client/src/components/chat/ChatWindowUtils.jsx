@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, memo } from "react";
+import { useState, useRef, useCallback, useEffect, memo } from "react";
 import { getAudioContext, setRecordingDestination } from "../../utils/audio";
 
 export const EMPTY_MESSAGES = [];

@@ -11,6 +11,7 @@ import { generateLQIP } from "../../utils/lqip";
 import GifPicker from "./GifPicker";
 import VoiceRecorder from "./VoiceRecorder";
 import { loadModel, trainOnMessage, getSmartStart, getWordSuggestion, getNextWordSuggestion } from "../../utils/autocomplete";
+import { CLOUDINARY_UPLOAD_PRESET, getCloudinaryUploadUrl } from "../../utils/cloudinaryConfig";
 
 const ACCEPTED_IMAGE = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const ACCEPTED_VIDEO = ["video/mp4", "video/quicktime", "video/webm", "video/mpeg", "video/x-msvideo"];
@@ -76,6 +77,17 @@ const formatFileSize = (bytes) => {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
 
+const getFileSizeError = (file) => {
+    const isImage = isImageFile(file);
+    const isVideo = isVideoFile(file);
+    const limit = isVideo ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
+    if (file.size > limit) {
+        const limitText = isVideo ? "50 MB" : "10 MB";
+        return `${file.name}: exceeds ${limitText} limit`;
+    }
+    return null;
+};
+
 const MediaUploadPopup = ({ onClose, onFilesSelected, showToast }) => {
     const fileInputRef = useRef(null);
     const [dragOver, setDragOver] = useState(false);
@@ -93,13 +105,9 @@ const MediaUploadPopup = ({ onClose, onFilesSelected, showToast }) => {
                 continue;
             }
 
-            let limit = 10 * 1024 * 1024; // Default 10MB
-            if (isImage) limit = 10 * 1024 * 1024;
-            if (isVideo) limit = 50 * 1024 * 1024;
-
-            if (file.size > limit) {
-                const limitText = isImage ? "10 MB" : isVideo ? "50 MB" : "10 MB";
-                errors.push(`${file.name}: exceeds ${limitText} limit`);
+            const sizeErr = getFileSizeError(file);
+            if (sizeErr) {
+                errors.push(sizeErr);
                 continue;
             }
             valid.push(file);
@@ -142,7 +150,7 @@ const MediaUploadPopup = ({ onClose, onFilesSelected, showToast }) => {
 
                 <div style={{ padding: '0 28px 28px' }}>
                     <p className="media-upload-hint" style={{ color: '#94a3b8', fontSize: '0.85rem', marginBottom: '1.5rem', lineHeight: '1.5' }}>
-                        Images (max 10MB) &bull; Videos (max 18MB) &bull; Documents & Archives (max 10MB)
+                        Images (max 10MB) &bull; Videos (max 50MB) &bull; Documents & Archives (max 10MB)
                     </p>
 
                     <div
@@ -519,9 +527,6 @@ const MessageInput = ({ chatId, editingMessage, replyingTo, onCancelEdit, onCanc
     const uploadAndSend = async (files, textContent, replyToId, isViewOnceVal) => {
         setUploading(true);
         try {
-            const cloudName = "du4nvei7j";
-            const uploadPreset = "ml_default";
-
             for (const item of files) {
                 const { file, isHD } = item;
                 const isVideo = isVideoFile(file);
@@ -562,11 +567,11 @@ const MessageInput = ({ chatId, editingMessage, replyingTo, onCancelEdit, onCanc
 
                 const formData = new FormData();
                 formData.append("file", fileToUpload);
-                formData.append("upload_preset", uploadPreset);
+                formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
 
                 try {
                     const res = await axios.post(
-                        `https://api.cloudinary.com/v1_1/${cloudName}/${uploadType}/upload`,
+                        getCloudinaryUploadUrl(uploadType),
                         formData,
                         {
                             onUploadProgress: (p) => {
@@ -660,11 +665,11 @@ const MessageInput = ({ chatId, editingMessage, replyingTo, onCancelEdit, onCanc
         const file = new File([blob], `voice-${Date.now()}.${extension}`, { type: blob.type });
         const formData = new FormData();
         formData.append("file", file);
-        formData.append("upload_preset", "ml_default");
+        formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
 
         try {
             const res = await axios.post(
-                "https://api.cloudinary.com/v1_1/du4nvei7j/video/upload",
+                getCloudinaryUploadUrl("video"),
                 formData
             );
             const downloadURL = res.data.secure_url;
@@ -842,9 +847,20 @@ const MessageInput = ({ chatId, editingMessage, replyingTo, onCancelEdit, onCanc
     const handleFilesSelected = (files) => {
         if (!files || files.length === 0) return;
 
-        const firstCategory = getFileCategory(files[0]);
-        for (let i = 1; i < files.length; i++) {
-            if (getFileCategory(files[i]) !== firstCategory) {
+        const validFiles = [];
+        for (const f of files) {
+            const sizeErr = getFileSizeError(f);
+            if (sizeErr) {
+                showToast(sizeErr);
+            } else {
+                validFiles.push(f);
+            }
+        }
+        if (validFiles.length === 0) return;
+
+        const firstCategory = getFileCategory(validFiles[0]);
+        for (let i = 1; i < validFiles.length; i++) {
+            if (getFileCategory(validFiles[i]) !== firstCategory) {
                 showToast("Cannot mix media, documents, or archives in one message");
                 return;
             }
@@ -858,7 +874,7 @@ const MessageInput = ({ chatId, editingMessage, replyingTo, onCancelEdit, onCanc
             }
         }
 
-        const mapped = files.map(f => ({ file: f, isHD: false }));
+        const mapped = validFiles.map(f => ({ file: f, isHD: false }));
         setStagedFiles(prev => {
             const combined = [...prev, ...mapped];
             const sliced = combined.slice(0, MAX_FILES);

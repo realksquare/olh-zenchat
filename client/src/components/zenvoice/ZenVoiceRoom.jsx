@@ -4,6 +4,17 @@ import { useAuthStore } from "../../stores/authStore";
 import { ArrowLeft, ChevronLeft, Send, ShieldAlert, Flag, Bell, BellOff, MessageCircle, MoreVertical, Shield, Paperclip, Smile, Loader2, CheckCircle2, AlertTriangle, Clock } from "lucide-react";
 import GifPicker from "../chat/GifPicker";
 import axios from "axios";
+import { CLOUDINARY_UPLOAD_PRESET, getCloudinaryUploadUrl } from "../../utils/cloudinaryConfig";
+
+const getPseudonymColor = (pseudonym) => {
+    if (!pseudonym) return "hsl(200, 70%, 55%)";
+    let hash = 0;
+    for (let i = 0; i < pseudonym.length; i++) {
+        hash = pseudonym.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    const hue = Math.abs(hash) % 360;
+    return `hsl(${hue}, 70%, 55%)`;
+};
 
 const ZenVoiceRoom = ({ roomId, onBack, onDMBridgeSuccess }) => {
     const {
@@ -236,10 +247,10 @@ const ZenVoiceRoom = ({ roomId, onBack, onDMBridgeSuccess }) => {
         try {
             const formData = new FormData();
             formData.append("file", file);
-            formData.append("upload_preset", "ml_default");
+            formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
 
             const res = await axios.post(
-                `https://api.cloudinary.com/v1_1/du4nvei7j/${uploadType}/upload`,
+                getCloudinaryUploadUrl(uploadType),
                 formData
             );
             const downloadURL = res.data.secure_url;

@@ -9,6 +9,24 @@
 
 ---
 
+### [9e2d570] - 2026-12-01 - `fix-medium-priority-cleanup-and-runtime-bugs`
+
+**Type:** Bugfix / Refactor / Code Quality
+**Files affected:** `client/src/utils/cloudinaryConfig.js`, `client/src/components/chat/MessageInput.jsx`, `client/src/components/chat/MomentCreator.jsx`, `client/src/components/zenvoice/ZenVoiceRoom.jsx`, `client/src/context/SocketContext.jsx`, `client/src/components/chat/ChatWindowUtils.jsx`, `client/src/components/chat/ChatWindow.jsx`, `client/src/components/ui/ProfileModal.jsx`, `client/src/components/ui/SharePulseModal.jsx`, `client/src/pages/HomePage.jsx`, `client/eslint.config.js`, `server/index.js`
+
+| Date & Day | Time (IST) | Change / Fix / Addition / Removal Done | Antigravity Version | Agent Model Name |
+| :--- | :--- | :--- | :--- | :--- |
+| 2026-12-01 (Tuesday) | 08:03 PM | **Bugfix & Cleanup:** Unified upload size limits and Cloudinary config, removed dead code in `server/index.js`, and fixed critical runtime/hook bugs caught by ESLint (`ChatWindowUtils.jsx`, `ZenVoiceRoom.jsx`, `ProfileModal.jsx`, `HomePage.jsx`, `SharePulseModal.jsx`, `ChatWindow.jsx`). | Antigravity 2.0 | Gemini 3.8 Flash |
+
+**Changes:**
+- Created `client/src/utils/cloudinaryConfig.js` and replaced hardcoded Cloudinary cloud name / upload preset across `MessageInput.jsx`, `MomentCreator.jsx`, `ZenVoiceRoom.jsx`, and `SocketContext.jsx`.
+- Fixed video upload limit UI hint (`50MB`) and enforced size limits in `handleFilesSelected` for mobile uploads in `MessageInput.jsx`.
+- Removed unused `authLimiter` and replaced hardcoded `/api/health` version with `package.json` version in `server/index.js`.
+- Fixed missing `useEffect` import in `ChatWindowUtils.jsx`, missing `getPseudonymColor` helper in `ZenVoiceRoom.jsx`, conditional `useMemo` hook in `ProfileModal.jsx`, temporal dead zone in `HomePage.jsx`, `no-case-declarations` in `SharePulseModal.jsx`, and dead `false && ...` menu block in `ChatWindow.jsx`.
+- Configured `ignoreRestSiblings: true`, `argsIgnorePattern: '^_'`, and `caughtErrorsIgnorePattern: '^_'` in `client/eslint.config.js`.
+
+---
+
 ### [603fefc] - 2026-12-01 - `chore-high-priority-security-stability-lint-cleanup`
 
 **Type:** Security / Stability / Code Quality

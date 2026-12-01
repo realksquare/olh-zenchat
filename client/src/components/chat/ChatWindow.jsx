@@ -1000,29 +1000,6 @@ const ChatWindow = ({ onBack }) => {
                                 <polyline points="21 15 16 10 5 21"/>
                             </svg>
                         </button>
-
-                        {false && showDisappearingMenu && (
-                            <div className="message-action-dropdown disappearing-menu" style={{ position: 'absolute', right: 0, top: '100%', marginTop: '6px', minWidth: '135px', background: "var(--color-surface, #161b22)", border: '1px solid var(--color-border, rgba(255, 255, 255, 0.08))', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', flexDirection: 'column', padding: '4px' }}>
-                                {[
-                                    { value: 'off', label: 'Off' },
-                                    { value: 'instant', label: 'Going offline' },
-                                    { value: '1h', label: '1 Hour' },
-                                    { value: '8h', label: '8 Hours' },
-                                    { value: '24h', label: '1 Day' },
-                                    { value: '7d', label: '7 Days' }
-                                ].map(opt => (
-                                    <button
-                                        key={opt.value}
-                                        className="message-dropdown-item"
-                                        style={{ background: activeChat?.disappearingMode === opt.value ? 'rgba(61, 165, 217, 0.15)' : 'transparent', color: activeChat?.disappearingMode === opt.value ? '#3da5d9' : 'rgba(255,255,255,0.8)' }}
-                                        onClick={() => handleToggleDisappearing(opt.value)}
-                                    >
-                                        {activeChat?.disappearingMode === opt.value && <span style={{ marginRight: '4px' }}>✓</span>}
-                                        {opt.label}
-                                    </button>
-                                ))}
-                            </div>
-                        )}
                     </div>
 
                     <button

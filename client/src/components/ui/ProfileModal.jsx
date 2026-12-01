@@ -606,8 +606,6 @@ const ProfileModal = ({ isOpen, onClose, onSave }) => {
         };
     }, [isOpen, user?._id]);
 
-    if (!isOpen) return null;
-
     const handleUnblockFromProfile = async (targetId) => {
         setProfileBlockError(null);
         const res = await unblockUser(targetId);
@@ -932,6 +930,8 @@ const ProfileModal = ({ isOpen, onClose, onSave }) => {
 
         return usernameChanged || fullNameChanged || bioChanged || emailChanged || passwordChanged || avatarChanged || onlineVisibilityChanged || nameVisibilityChanged || avatarVisibilityChanged || twoFaChanged;
     }, [username, fullName, bio, email, password, avatarFile, avatarPreview, onlineVisibility, nameVisibility, avatarVisibility, is2faEnabled, user]);
+
+    if (!isOpen) return null;
 
     return createPortal(
         <>

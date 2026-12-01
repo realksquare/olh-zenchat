@@ -262,7 +262,7 @@ const SharePulseModal = ({ isOpen, onClose, question, username }) => {
 
         // Action routing based on selected tab
         switch (activeTab) {
-            case "download":
+            case "download": {
                 const a = document.createElement("a");
                 a.href = imageUrl;
                 a.download = `zenpulse-${new Date().toISOString().split("T")[0]}.png`;
@@ -270,6 +270,7 @@ const SharePulseModal = ({ isOpen, onClose, question, username }) => {
                 setCopied(true);
                 setTimeout(() => setCopied(false), 3000);
                 break;
+            }
             case "whatsapp":
                 window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareMessage)}`, "_blank");
                 break;

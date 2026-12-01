@@ -8,6 +8,7 @@ import { generateLQIP } from "../../utils/lqip";
 import axiosInstance from "../../utils/axios";
 import { encryptForMultipleRecipients, encryptFileAES } from "../../utils/crypto";
 import { enqueueMomentOutbox } from "../../db/zenDB";
+import { CLOUDINARY_CLOUD_NAME, CLOUDINARY_UPLOAD_PRESET } from "../../utils/cloudinaryConfig";
 
 const FILTER_PRESETS = [
     { id: "none",      name: "Original" },
@@ -628,8 +629,8 @@ const MomentCreator = ({ isOpen, onClose }) => {
             
             // 3. Encrypt file if image moment, or upload directly if video
             if (!isText && selectedFile) {
-                const cloudName = "du4nvei7j";
-                const uploadPreset = "ml_default";
+                const cloudName = CLOUDINARY_CLOUD_NAME;
+                const uploadPreset = CLOUDINARY_UPLOAD_PRESET;
                 const formData = new FormData();
                 let fileToUpload = selectedFile;
                 
