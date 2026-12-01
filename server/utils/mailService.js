@@ -37,12 +37,13 @@ const getTransporter = () => {
  * Includes a terminal-printing fallback for seamless developer testing.
  */
 const sendResetEmail = async (email, username, resetUrl) => {
-    // ALWAYS print to the server console immediately (extremely helpful for production debugging and bypasses port blocks!)
-    console.log("\n=======================================================");
-    console.log("🔒 [ZENCHAT SECURITY] PASSWORD RESET REQUEST TRIGGERED 🔒");
-    console.log(`User: ${username} (${email})`);
-    console.log(`Secure Reset Link: ${resetUrl}`);
-    console.log("=======================================================\n");
+    if (process.env.NODE_ENV !== "production") {
+        console.log("\n=======================================================");
+        console.log("🔒 [ZENCHAT SECURITY] PASSWORD RESET REQUEST TRIGGERED 🔒");
+        console.log(`User: ${username} (${email})`);
+        console.log(`Secure Reset Link: ${resetUrl}`);
+        console.log("=======================================================\n");
+    }
 
     const brevoApiKey = (process.env.BREVO_API_KEY || "").trim();
     const resendApiKey = (process.env.RESEND_API_KEY || "").trim();
@@ -168,11 +169,13 @@ const sendResetEmail = async (email, username, resetUrl) => {
 };
 
 const send2faEmail = async (email, username, code) => {
-    console.log("\n=======================================================");
-    console.log("🔒 [ZENCHAT SECURITY] 2FA VERIFICATION CODE TRIGGERED 🔒");
-    console.log(`User: ${username || 'User'} (${email})`);
-    console.log(`Verification Code: ${code}`);
-    console.log("=======================================================\n");
+    if (process.env.NODE_ENV !== "production") {
+        console.log("\n=======================================================");
+        console.log("🔒 [ZENCHAT SECURITY] 2FA VERIFICATION CODE TRIGGERED 🔒");
+        console.log(`User: ${username || 'User'} (${email})`);
+        console.log(`Verification Code: ${code}`);
+        console.log("=======================================================\n");
+    }
 
     const brevoApiKey = (process.env.BREVO_API_KEY || "").trim();
     const resendApiKey = (process.env.RESEND_API_KEY || "").trim();
@@ -324,7 +327,9 @@ const ZV_HEADER = `
 const ZV_FOOTER = `</div><div style="margin-top:20px;text-align:center;color:#64748b;font-size:12px;">&copy; ${new Date().getFullYear()} ZenChat. All rights reserved.</div></div>`;
 
 async function sendZenVoiceOTP(email, username, otp, domain) {
-    console.log(`[ZenVoice OTP] ${username} (${email}) — Domain: ${domain} — OTP: ${otp}`);
+    if (process.env.NODE_ENV !== "production") {
+        console.log(`[ZenVoice OTP] ${username} (${email}) — Domain: ${domain} — OTP: ${otp}`);
+    }
     const subject = "Your ZenVoice Verification Code";
     const html = `${ZV_HEADER}
         <h2 style="color:#f1f5f9;font-size:18px;font-weight:600;margin:0 0 12px;">Hello ${username},</h2>

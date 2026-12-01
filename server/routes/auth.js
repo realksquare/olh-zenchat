@@ -818,7 +818,9 @@ router.post("/forgot-password", authLimiter, async (req, res) => {
             user.resetPasswordExpires = Date.now() + 5 * 60 * 1000; // 5 minutes
             await user.save();
 
-            console.log(`[SMS RESET OTP] to ${user.phoneNumber}: ZenChat password reset code is ${otpCode}`);
+            if (process.env.NODE_ENV !== "production") {
+                console.log(`[SMS RESET OTP] to ${user.phoneNumber}: ZenChat password reset code is ${otpCode}`);
+            }
             return res.json({ success: true, method: "phone", message: `Password reset code sent to phone number ${user.phoneNumber}` });
         }
     } catch (err) {

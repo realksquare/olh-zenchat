@@ -9,6 +9,24 @@
 
 ---
 
+### [603fefc] - 2026-12-01 - `chore-high-priority-security-stability-lint-cleanup`
+
+**Type:** Security / Stability / Code Quality
+**Files affected:** `server/utils/mailService.js`, `server/routes/auth.js`, `client/src/components/ui/ErrorBoundary.jsx`, `client/src/App.jsx`, `client/src/utils/smartReplies.js`, `client/eslint.config.js`
+
+| Date & Day | Time (IST) | Change / Fix / Addition / Removal Done | Antigravity Version | Agent Model Name |
+| :--- | :--- | :--- | :--- | :--- |
+| 2026-12-01 (Tuesday) | 07:38 PM | **Security & Stability:** Gated plaintext password-reset links, 2FA codes, and OTPs in server logs behind non-production mode; added global React `ErrorBoundary` around lazy routes; resolved duplicate key in `smartReplies.js`, `set-state-in-effect` and unused-var/empty-catch errors in `App.jsx`, and service-worker globals in `eslint.config.js`. | Antigravity 2.0 | Gemini 3.8 Flash |
+
+**Changes:**
+- Gated plaintext reset URLs, 2FA codes, ZenVoice OTPs, and SMS reset OTPs in `server/utils/mailService.js` and `server/routes/auth.js` with `process.env.NODE_ENV !== "production"`.
+- Added `client/src/components/ui/ErrorBoundary.jsx` and wrapped `<Suspense>` / `<Routes>` in `client/src/App.jsx` for graceful runtime error recovery.
+- Removed duplicate `"theek"` key in `client/src/utils/smartReplies.js`.
+- Fixed `react-hooks/set-state-in-effect`, unused variables, and empty `catch` blocks in `client/src/App.jsx`.
+- Added service-worker globals for `public/**/*.js` in `client/eslint.config.js`.
+
+---
+
 ### [d686c06] - 2026-12-01 - `feat-allow-ppt-pptx-uploads-all-devices`
 
 **Type:** Feature / File Uploads

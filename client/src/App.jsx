@@ -21,6 +21,7 @@ import axiosInstance from "./utils/axios";
 import NotificationPrompt from "./components/layout/NotificationPrompt";
 import SplashScreen from "./components/ui/SplashScreen";
 import PurgeNoticeModal from "./components/ui/PurgeNoticeModal";
+import ErrorBoundary from "./components/ui/ErrorBoundary";
 import { useSocket } from "./context/SocketContext";
 
 const ProtectedRoute = ({ children }) => {
@@ -123,29 +124,23 @@ const NetworkToast = () => {
   useEffect(() => {
     // Skip identical state (no change)
     if (prevLowBandwidth.current === isLowBandwidth) return;
-    // On very first evaluation, only show if low (not on initial false)
-    if (prevLowBandwidth.current === null) {
-      prevLowBandwidth.current = isLowBandwidth;
-      if (isLowBandwidth) {
-        setToastMessage("Slow/unstable connection detected - #SP-OP mode activated");
-        setToastIsLow(true);
-        setToastVisible(true);
-        timer.current = setTimeout(() => setToastVisible(false), 3000);
-      }
-      return;
-    }
+    const isInitial = prevLowBandwidth.current === null;
+    prevLowBandwidth.current = isLowBandwidth;
+    if (isInitial && !isLowBandwidth) return;
 
     clearTimeout(timer.current);
-    if (isLowBandwidth) {
-      setToastMessage("Slow/unstable connection detected - #SP-OP mode activated");
-      setToastIsLow(true);
-    } else {
-      setToastMessage("Stable connection detected - #SP-OP mode deactivated");
-      setToastIsLow(false);
-    }
-    setToastVisible(true);
-    timer.current = setTimeout(() => setToastVisible(false), 3000);
-    prevLowBandwidth.current = isLowBandwidth;
+    const showTimer = setTimeout(() => {
+      setToastMessage(
+        isLowBandwidth
+          ? "Slow/unstable connection detected - #SP-OP mode activated"
+          : "Stable connection detected - #SP-OP mode deactivated"
+      );
+      setToastIsLow(isLowBandwidth);
+      setToastVisible(true);
+      timer.current = setTimeout(() => setToastVisible(false), 3000);
+    }, 0);
+
+    return () => clearTimeout(showTimer);
   }, [isLowBandwidth]);
 
   if (!toastVisible) return null;
@@ -184,8 +179,6 @@ const App = () => {
   const socketContext = useSocket();
   const socket = socketContext?.socket;
   const [serverReady, setServerReady] = useState(false);
-  const prevTokenRef = useRef(token);
-  const mountedRef = useRef(false);
 
   // Global ZenMode States and Refs from context
   const incomingZenInvite = socketContext?.incomingZenInvite;
@@ -204,9 +197,6 @@ const App = () => {
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const [showPwaExitConfirm, setShowPwaExitConfirm] = useState(false);
   const [showBlockedNotifModal, setShowBlockedNotifModal] = useState(false);
-
-  const isPWA = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
-  const isMobile = window.innerWidth <= 768;
 
 
 
@@ -702,7 +692,9 @@ const App = () => {
                   if (audioCtx && audioCtx.state === "suspended") {
                     await audioCtx.resume();
                   }
-                } catch (err) {}
+                } catch (err) {
+                  console.warn("[Audio] Context resume failed:", err?.message);
+                }
 
                 if (socket) {
                   socket.emit("zen_invite_respond", { chatId: incomingZenInvite.chatId, responderId: user._id, requesterId: incomingZenInvite.senderId, accepted: true });
@@ -831,8 +823,9 @@ const App = () => {
           <span>{zenToast.text}</span>
         </div>
       )}
-      <Suspense fallback={<SplashScreen isReady={false} />}>
-        <Routes>
+      <ErrorBoundary>
+        <Suspense fallback={<SplashScreen isReady={false} />}>
+          <Routes>
           <Route
             path="/login"
             element={
@@ -877,8 +870,9 @@ const App = () => {
           <Route path="/zenpulse" element={<ZenPulsePage />} />
           <Route path="/burner/:token" element={<BurnerChatPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Suspense>
+          </Routes>
+        </Suspense>
+      </ErrorBoundary>
 
       {/* 2. PWA Exit Confirmation Overlay */}
       {showPwaExitConfirm && (
@@ -903,7 +897,9 @@ const App = () => {
                       setTimeout(() => {
                         if (window.history.length > 1) window.history.back();
                       }, 100);
-                    } catch (_) {}
+                    } catch (err) {
+                      console.warn("[PWA] History back failed:", err?.message);
+                    }
                   }, 300);
                 }}
                 style={{ width: "100%", padding: "12px", borderRadius: "12px", background: "#ef4444", border: "none", color: "var(--color-text, #fff)", cursor: "pointer", fontWeight: "600", fontSize: "0.95rem" }}

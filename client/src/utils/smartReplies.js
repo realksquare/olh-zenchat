@@ -62,6 +62,5 @@ export const PRESEEDED_BIGRAMS = {
     "ela": "unnav",
     // Benglish
     "ki": "holo",
-    "theek": "ache",
     "kemon": "achis"
 };
