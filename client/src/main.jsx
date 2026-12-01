@@ -33,32 +33,33 @@ createRoot(document.getElementById("root")).render(
 );
 
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/firebase-messaging-sw.js').then((registration) => {
+  const bootTime = Date.now();
+  let refreshing = false;
+  // Check if there was already a service worker controlling the page on load
+  const hadController = !!navigator.serviceWorker.controller;
+
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    // Only auto-reload if this is an update during initial boot (< 4s) so active sessions aren't yanked mid-use
+    if (!refreshing && hadController && Date.now() - bootTime < 4000) {
+      refreshing = true;
+      window.location.reload();
+    }
+  });
+
+  navigator.serviceWorker
+    .register('/firebase-messaging-sw.js', { updateViaCache: 'none' })
+    .then((registration) => {
       console.log('Service Worker registered with scope:', registration.scope);
-      
+      registration.update().catch(() => {});
+
       // Auto-check for updates when app is brought to foreground
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
-          registration.update();
+          registration.update().catch(() => {});
         }
       });
-      
-    }).catch((err) => {
+    })
+    .catch((err) => {
       console.log('Service Worker registration failed:', err);
     });
-
-    let refreshing = false;
-    // Check if there was already a service worker controlling the page on load
-    const hadController = !!navigator.serviceWorker.controller;
-
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      // Only reload if the page was already controlled (i.e. this is an update, not first install)
-      if (!refreshing && hadController) {
-        refreshing = true;
-        // Graceful reload to apply the new update automatically
-        window.location.reload();
-      }
-    });
-  });
 }

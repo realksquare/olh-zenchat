@@ -9,6 +9,22 @@
 
 ---
 
+### [fix-pwa-sw] - 2026-12-01 - `fix-pwa-stale-app-shell-mid-session-reload`
+
+**Type:** Bugfix / PWA / Service Worker
+**Files affected:** `client/public/firebase-messaging-sw.js`, `client/src/main.jsx`
+
+| Date & Day | Time (IST) | Change / Fix / Addition / Removal Done | Antigravity Version | Agent Model Name |
+| :--- | :--- | :--- | :--- | :--- |
+| 2026-12-01 (Tuesday) | 08:07 PM | **Fix / PWA:** Fixed mobile/desktop PWA launching with a stale cached shell and unexpectedly reloading mid-session after a deployment: switched navigation requests to Network-First (with 2.5s timeout cache fallback), registered the service worker immediately with `updateViaCache: 'none'`, and guarded `controllerchange` auto-reloads to the initial boot window. | Antigravity 2.0 | Gemini 3.8 Flash |
+
+**Changes:**
+- Changed `isNavigation` strategy in `client/public/firebase-messaging-sw.js` from Cache-First to Network-First (`cache: 'no-cache'`) with a 2500ms timeout fallback to cached `/index.html`.
+- Updated `client/src/main.jsx` to register `/firebase-messaging-sw.js` immediately with `{ updateViaCache: 'none' }` and trigger `registration.update()` on startup.
+- Guarded `controllerchange` auto-reload in `client/src/main.jsx` to only fire within the first 4 seconds of boot so active user sessions are never interrupted by a sudden page refresh.
+
+---
+
 ### [9e2d570] - 2026-12-01 - `fix-medium-priority-cleanup-and-runtime-bugs`
 
 **Type:** Bugfix / Refactor / Code Quality

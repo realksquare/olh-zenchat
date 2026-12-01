@@ -270,19 +270,36 @@ self.addEventListener('fetch', (event) => {
     }
 
     if (isNavigation) {
-        // Navigation requests always serve the cached /index.html (App Shell) offline
+        // Network-First with fast timeout fallback so online launches always get the latest shell
         event.respondWith(
-            caches.match('/index.html').then((cached) => {
-                const networkFetch = fetch(event.request).then((response) => {
-                    if (response && response.status === 200) {
-                        const clone = response.clone();
-                        caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone));
-                    }
-                    return response;
-                }).catch(() => null);
+            new Promise((resolve) => {
+                let settled = false;
+                const fallbackToCache = () => {
+                    if (settled) return;
+                    settled = true;
+                    caches.match('/index.html').then((cached) => {
+                        resolve(cached || new Response('Offline', { status: 503 }));
+                    });
+                };
 
-                if (cached) return cached;
-                return networkFetch.then((res) => res || new Response('Offline', { status: 503 }));
+                const timeoutId = setTimeout(fallbackToCache, 2500);
+
+                fetch(event.request, { cache: 'no-cache' })
+                    .then((response) => {
+                        clearTimeout(timeoutId);
+                        if (response && response.status === 200) {
+                            const clone = response.clone();
+                            caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone));
+                        }
+                        if (!settled) {
+                            settled = true;
+                            resolve(response);
+                        }
+                    })
+                    .catch(() => {
+                        clearTimeout(timeoutId);
+                        fallbackToCache();
+                    });
             })
         );
         return;
