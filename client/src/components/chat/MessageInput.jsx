@@ -18,6 +18,8 @@ const ACCEPTED_RAW = [
     "application/pdf",
     "application/msword",
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/vnd.ms-powerpoint",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
     "application/zip",
     "application/x-zip-compressed",
     "application/x-rar-compressed",
@@ -84,7 +86,7 @@ const MediaUploadPopup = ({ onClose, onFilesSelected, showToast }) => {
         for (const file of files) {
             const isImage = isImageFile(file);
             const isVideo = isVideoFile(file);
-            const isDoc = ACCEPTED_RAW.includes(file.type) || (file.name.match(/\.(pdf|doc|docx|zip|rar|txt)$/i));
+            const isDoc = ACCEPTED_RAW.includes(file.type) || (file.name.match(/\.(pdf|doc|docx|ppt|pptx|zip|rar|txt)$/i));
 
             if (!isImage && !isVideo && !isDoc) {
                 errors.push(`${file.name}: unsupported format`);
@@ -162,7 +164,7 @@ const MediaUploadPopup = ({ onClose, onFilesSelected, showToast }) => {
                     ref={fileInputRef}
                     type="file"
                     multiple
-                    accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.mov,.webm,.mpeg,.avi,.pdf,.doc,.docx,.zip,.rar,.txt"
+                    accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.mov,.webm,.mpeg,.avi,.pdf,.doc,.docx,.ppt,.pptx,.zip,.rar,.txt"
                     style={{ display: "none" }}
                     onChange={(e) => handleFiles(e.target.files)}
                 />

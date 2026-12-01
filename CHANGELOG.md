@@ -9,6 +9,22 @@
 
 ---
 
+### [d686c06] - 2026-12-01 - `feat-allow-ppt-pptx-uploads-all-devices`
+
+**Type:** Feature / File Uploads
+**Files affected:** `client/src/components/chat/MessageInput.jsx`, `client/src/components/zenvoice/ZenVoiceRoom.jsx`
+
+| Date & Day | Time (IST) | Change / Fix / Addition / Removal Done | Antigravity Version | Agent Model Name |
+| :--- | :--- | :--- | :--- | :--- |
+| 2026-12-01 (Tuesday) | 06:28 PM | **Feature / Uploads:** Enabled `.ppt` and `.pptx` PowerPoint file uploads across all devices (desktop web popup, drag-and-drop, mobile sheet, and ZenVoice rooms). | Antigravity 2.0 | Gemini 3.8 Flash |
+
+**Changes:**
+- Added `application/vnd.ms-powerpoint` and `application/vnd.openxmlformats-officedocument.presentationml.presentation` to `ACCEPTED_RAW` in `MessageInput.jsx`.
+- Updated `MediaUploadPopup` validation regex and `<input accept>` attribute in `MessageInput.jsx` to accept `.ppt` and `.pptx`.
+- Updated `<input accept>` attribute in `ZenVoiceRoom.jsx` to include `.ppt` and `.pptx`.
+
+---
+
 ### [7e7b4fa] - 2026-11-28 - `fix-zen-oled-bubble-border-beam-flow-geometry`
 
 **Type:** Bugfix / UI Animation / Responsive

@@ -1088,7 +1088,7 @@ const ZenVoiceRoom = ({ roomId, onBack, onDMBridgeSuccess }) => {
                     <input
                         ref={fileInputRef}
                         type="file"
-                        accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.zip,.rar,.txt"
+                        accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.ppt,.pptx,.zip,.rar,.txt"
                         style={{ display: "none" }}
                         onChange={handleFileUpload}
                     />
